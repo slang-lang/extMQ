@@ -4,6 +4,7 @@
 
 
 // Library includes
+#include <cstring>
 
 // Project includes
 #include "Defines.h"
@@ -46,12 +47,12 @@ public:
 			struct Message_t message;
 			message.mType = 1;
 
-			if ( param_message.size() >= 512 ) {
-				param_message.resize(512);
+			// leave room for the terminating null byte
+			if ( param_message.size() >= sizeof message.mText ) {
+				param_message.resize(sizeof message.mText - 1);
 			}
 
-			snprintf(message.mText, param_message.size(), "%s", param_message.c_str());
-			message.mText[param_message.size()] = '\0';
+			memcpy(message.mText, param_message.c_str(), param_message.size() + 1);
 
 			method_result = msgsnd(queue, &message, param_message.size() + 1, 0);
 		}
