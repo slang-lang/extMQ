@@ -4,6 +4,7 @@
 
 
 // Library includes
+#include <cstring>
 
 // Project includes
 #include "Defines.h"
@@ -46,8 +47,10 @@ public:
 			struct Message_t message;
 
 			auto msgflg = (param_wait ? 0 : IPC_NOWAIT);
-			if ( msgrcv(queue, &message, sizeof message.mText, 0, msgflg) != -1 ) {
-				method_result = std::string( message.mText );
+			auto length = msgrcv(queue, &message, sizeof message.mText, 0, msgflg);
+			if ( length > 0 ) {
+				// other senders do not have to terminate their messages
+				method_result = std::string( message.mText, strnlen( message.mText, static_cast<size_t>( length ) ) );
 			}
 		}
 
